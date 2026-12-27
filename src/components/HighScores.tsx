@@ -22,9 +22,9 @@ export class HighScore {
     }
 
     formatDate(): string {
-        let formattingOptions: {} = {
-            month: "long",
-            day: "numeric",
+        const formattingOptions: Intl.DateTimeFormatOptions = {
+            month: "short",
+            day: "2-digit",
             year: "numeric",
             hour: "2-digit",
             minute: "2-digit",
@@ -102,7 +102,7 @@ export class HighScores extends React.Component<HighScoresProps, {}> {
                 {highScores.length === 0 ? (
                     "No high scores"
                 ) : (
-                    <table>
+                    <table className="highScoresTable">
                         <tbody>
                             {highScores.map((score, index) => (
                                 <tr key={index + 1}>
