@@ -6,6 +6,17 @@ import {
     HighScoreJSON,
 } from "../../components/HighScores";
 
+test("uses a short month and two-digit day for high scores", () => {
+    const date = new Date(2026, 8, 5, 14, 30, 0);
+    const format = jest.spyOn(date, "toLocaleString");
+    new HighScore(100, date).formatDate();
+
+    expect(format).toHaveBeenCalledWith(
+        "default",
+        expect.objectContaining({ month: "short", day: "2-digit" })
+    );
+});
+
 test("renders high scores with no scores", () => {
     render(
         <HighScores
@@ -45,7 +56,7 @@ test("renders high scores with one score", () => {
     expect(screen.getByText("High Scores")).toBeInTheDocument();
 
     let scoreTable = (
-        <table>
+        <table className="highScoresTable">
             <tbody>
                 <tr key="1">
                     <td>

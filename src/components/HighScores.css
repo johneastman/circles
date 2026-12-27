@@ -3,6 +3,11 @@
     text-align: left;
 }
 
+.highScoresTable {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+        monospace;
+}
+
 .highScoresMenu ul {
     list-style-type: none;
     margin: 0;
