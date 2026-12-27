@@ -29,7 +29,7 @@
 
 @media (max-width: 1100px) {
     .container {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .leftColumn {
@@ -39,10 +39,12 @@
     .centerColumn,
     .rightColumn {
         grid-column: 1;
-        justify-self: center;
+        justify-self: safe center;
     }
 
     .rightColumn {
+        display: grid;
+        justify-items: center;
         width: min(100%, 20rem);
         padding-left: 0;
     }
