@@ -19,6 +19,7 @@ import { Sprite } from "../sprites/sprite";
 import Dialog from "./Dialog";
 import { clearValues } from "../utils/storage";
 import { GameEvent } from "../events";
+import { CanvasDimensions } from "../utils/dimensions";
 
 interface AppState {
     score: number;
@@ -31,15 +32,13 @@ interface AppState {
 }
 
 class App extends React.Component<{}, AppState> {
-    canvasWidth: number;
-    canvasHeight: number;
+    canvasDimensions: CanvasDimensions;
     numCircles: number;
 
     constructor(props: {}) {
         super(props);
 
-        this.canvasWidth = 400;
-        this.canvasHeight = 300;
+        this.canvasDimensions = { width: 400, height: 300 };
         this.numCircles = 8;
 
         /**
@@ -53,7 +52,10 @@ class App extends React.Component<{}, AppState> {
             circles: this.createCircles(),
             bullets: [],
             turret: new Turret(
-                new Vector(this.canvasWidth / 2, this.canvasHeight),
+                new Vector(
+                    this.canvasDimensions.width / 2,
+                    this.canvasDimensions.height,
+                ),
             ),
             isGameOver: false,
 
@@ -98,8 +100,7 @@ class App extends React.Component<{}, AppState> {
 
                         <div className="centerColumn">
                             <Canvas
-                                width={this.canvasWidth}
-                                height={this.canvasHeight}
+                                dimensions={this.canvasDimensions}
                                 sprites={sprites}
                                 onClick={this.fireBullet.bind(this)}
                                 onMouseMove={this.turretFollowMouse.bind(this)}
@@ -157,14 +158,14 @@ class App extends React.Component<{}, AppState> {
             // Display end-game text in canvas
             let gameOverText: Text = new Text(
                 "Game Over",
-                this.canvasWidth / 2,
-                this.canvasHeight / 2 - 10,
+                this.canvasDimensions.width / 2,
+                this.canvasDimensions.height / 2 - 10,
             );
 
             let scoreText: Text = new Text(
                 `Score: ${this.state.score}`,
-                this.canvasWidth / 2,
-                this.canvasHeight / 2 + 33,
+                this.canvasDimensions.width / 2,
+                this.canvasDimensions.height / 2 + 33,
                 undefined,
                 35,
             );
@@ -229,10 +230,7 @@ class App extends React.Component<{}, AppState> {
     fireBullet(_: React.MouseEvent<HTMLCanvasElement, MouseEvent>): void {
         if (!this.state.isDialogOpen) {
             let turret: Turret = this.state.turret;
-            let bullets: Bullet[] = turret.getBullets(
-                this.canvasWidth,
-                this.canvasHeight,
-            );
+            let bullets: Bullet[] = turret.getBullets(this.canvasDimensions);
             this.setState({ bullets: this.state.bullets.concat(bullets) });
         }
     }
@@ -320,8 +318,8 @@ class App extends React.Component<{}, AppState> {
 
             // 15 percent change the circle is a splitter circle
             let circle: Circle = percentChance(0.15)
-                ? new SplitterCircle(this.canvasWidth, this.canvasHeight)
-                : new TargetCircle(this.canvasWidth, this.canvasHeight, color);
+                ? new SplitterCircle(this.canvasDimensions)
+                : new TargetCircle(this.canvasDimensions, color);
             circles.push(circle);
         }
         return circles;

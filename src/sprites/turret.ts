@@ -2,6 +2,7 @@ import { Bullet, SplitterBullet } from "./circles";
 import { Sprite } from "./sprite";
 import { Vector } from "../utils/vector";
 import { getValue, setValue } from "../utils/storage";
+import { CanvasDimensions } from "../utils/dimensions";
 
 export class TurretMode {
     static SINGLE: string = "Single";
@@ -69,14 +70,14 @@ export class Turret implements Sprite {
         this.barrelEnd = Vector.distanceFrom(this.barrelStart, mousePosVector, this.turretLength)
     }
 
-    getBullets(canvasWidth: number, canvasHeight: number): Bullet[] {
+    getBullets(canvasDimensions: CanvasDimensions): Bullet[] {
         if (this.turretMode === TurretMode.SINGLE) {
             if (this.bulletType === BulletType.DEFAULT) {
-                return [new Bullet(canvasWidth, canvasHeight, this.barrelStart, this.barrelEnd)];
+                return [new Bullet(canvasDimensions, this.barrelStart, this.barrelEnd)];
             } else if (this.bulletType === BulletType.BOUNCE) {
-                return [new Bullet(canvasWidth, canvasHeight, this.barrelStart, this.barrelEnd, 0, 3)];
+                return [new Bullet(canvasDimensions, this.barrelStart, this.barrelEnd, 0, 3)];
             } else if (this.bulletType === BulletType.BURST) {
-                return [new SplitterBullet(canvasWidth, canvasHeight, this.barrelStart, this.barrelEnd)];
+                return [new SplitterBullet(canvasDimensions, this.barrelStart, this.barrelEnd)];
             }
         } else if (this.turretMode === TurretMode.ARRAY) {
             let perpendicularPoints: Vector[] = Vector.perpendicularTo(this.barrelStart, this.barrelEnd, 8);
@@ -85,21 +86,21 @@ export class Turret implements Sprite {
 
             if (this.bulletType === BulletType.DEFAULT) {
                 return [
-                    new Bullet(canvasWidth, canvasHeight, this.barrelStart, this.barrelEnd),
-                    new Bullet(canvasWidth, canvasHeight, this.barrelStart, left),
-                    new Bullet(canvasWidth, canvasHeight, this.barrelStart, right)
+                    new Bullet(canvasDimensions, this.barrelStart, this.barrelEnd),
+                    new Bullet(canvasDimensions, this.barrelStart, left),
+                    new Bullet(canvasDimensions, this.barrelStart, right)
                 ];
             } else if (this.bulletType === BulletType.BOUNCE) {
                 return [
-                    new Bullet(canvasWidth, canvasHeight, this.barrelStart, this.barrelEnd, 0, 3),
-                    new Bullet(canvasWidth, canvasHeight, this.barrelStart, left, 0, 3),
-                    new Bullet(canvasWidth, canvasHeight, this.barrelStart, right, 0, 3)
+                    new Bullet(canvasDimensions, this.barrelStart, this.barrelEnd, 0, 3),
+                    new Bullet(canvasDimensions, this.barrelStart, left, 0, 3),
+                    new Bullet(canvasDimensions, this.barrelStart, right, 0, 3)
                 ];
             } else if (this.bulletType === BulletType.BURST) {
                 return [
-                    new SplitterBullet(canvasWidth, canvasHeight, this.barrelStart, this.barrelEnd),
-                    new SplitterBullet(canvasWidth, canvasHeight, this.barrelStart, left),
-                    new SplitterBullet(canvasWidth, canvasHeight, this.barrelStart, right)
+                    new SplitterBullet(canvasDimensions, this.barrelStart, this.barrelEnd),
+                    new SplitterBullet(canvasDimensions, this.barrelStart, left),
+                    new SplitterBullet(canvasDimensions, this.barrelStart, right)
                 ];
             }
         }

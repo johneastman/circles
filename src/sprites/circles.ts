@@ -3,10 +3,10 @@ import { Vector } from "../utils/vector";
 import { sign, getCurrentTime, getRandomFloat, getRandomInteger, getRandomColor } from "../utils/util"
 import { Sprite } from "./sprite";
 import { GameEvent } from "../events";
+import { CanvasDimensions } from "../utils/dimensions";
 
 export abstract class Circle implements Sprite {
-    canvasWidth: number;
-    canvasHeight: number;
+    canvasDimensions: CanvasDimensions;
     defaultColor: string;
     collisionColor: string;
     radius: number;
@@ -23,15 +23,13 @@ export abstract class Circle implements Sprite {
     constructor(
         x: number,
         y: number,
-        canvasWidth: number,
-        canvasHeight: number,
+        canvasDimensions: CanvasDimensions,
         radius: number,
         mass: number,
         color: Color,
         velocity?: Vector) {
 
-        this.canvasWidth = canvasWidth;
-        this.canvasHeight = canvasHeight;
+        this.canvasDimensions = canvasDimensions;
         
         /*
         When objects collide, the color should change to a lighter version of the given color. The amount lighter is specified
@@ -131,9 +129,9 @@ export abstract class Circle implements Sprite {
         }
 
         // Right side of canvas
-        if (this.pos.x + this.radius >= this.canvasWidth) {
+        if (this.pos.x + this.radius >= this.canvasDimensions.width) {
             this.startTime = getCurrentTime();
-            this.pos.x = this.canvasWidth - this.radius;
+            this.pos.x = this.canvasDimensions.width - this.radius;
             this.vel.x *= -1;
             this.edgeCollisionCounter += 1;
         }
@@ -147,9 +145,9 @@ export abstract class Circle implements Sprite {
         }
 
         // Bottom of canvas
-        if (this.pos.y + this.radius >= this.canvasHeight) {
+        if (this.pos.y + this.radius >= this.canvasDimensions.height) {
             this.startTime = getCurrentTime();
-            this.pos.y = this.canvasHeight - this.radius;
+            this.pos.y = this.canvasDimensions.height - this.radius;
             this.vel.y *= -1;
             this.edgeCollisionCounter += 1;
         }
@@ -175,8 +173,8 @@ export abstract class Circle implements Sprite {
             return true;
         }
 
-        return this.pos.x + this.radius < 0 || this.pos.x - this.radius > this.canvasWidth ||
-               this.pos.y + this.radius < 0 || this.pos.y - this.radius > this.canvasHeight
+        return this.pos.x + this.radius < 0 || this.pos.x - this.radius > this.canvasDimensions.width ||
+               this.pos.y + this.radius < 0 || this.pos.y - this.radius > this.canvasDimensions.height
     }
     
     // Draw the circle on the canvas
@@ -208,7 +206,7 @@ export abstract class Circle implements Sprite {
 // Create a circle with random parameters.
 export class TargetCircle extends Circle {
 
-    constructor(canvasWidth: number, canvasHeight: number, color: Color, radius?: number, position?: Vector) {
+    constructor(canvasDimensions: CanvasDimensions, color: Color, radius?: number, position?: Vector) {
         // Lower and upper bounds for circle sizes
         let radiusLowerBound: number = 10;
         let radiusUpperBound: number = 30;
@@ -216,24 +214,24 @@ export class TargetCircle extends Circle {
         radius = radius || getRandomFloat(radiusLowerBound, radiusUpperBound);
         
         // Ensure that circle never leaves bounds of canvas.
-        let x: number = position !== undefined ? position.x : getRandomFloat(radius, canvasWidth - radius);
-        let y: number = position !== undefined ? position.y : getRandomFloat(radius, canvasHeight - radius);
+        let x: number = position !== undefined ? position.x : getRandomFloat(radius, canvasDimensions.width - radius);
+        let y: number = position !== undefined ? position.y : getRandomFloat(radius, canvasDimensions.height - radius);
         
-        super(x, y, canvasWidth, canvasHeight, radius, radius, color);
+        super(x, y, canvasDimensions, radius, radius, color);
     }
 }
 
 export class SplitterCircle extends Circle {
 
-    constructor(canvasWidth: number, canvasHeight: number, position?: Vector) {
+    constructor(canvasDimensions: CanvasDimensions, position?: Vector) {
         let radius = 30;
         let color: Color = new Color(255, 130, 255);
         
         // Ensure that circle never leaves bounds of canvas.
-        let x: number = position !== undefined ? position.x : getRandomFloat(radius, canvasWidth - radius);
-        let y: number = position !== undefined ? position.y : getRandomFloat(radius, canvasHeight - radius);
+        let x: number = position !== undefined ? position.x : getRandomFloat(radius, canvasDimensions.width - radius);
+        let y: number = position !== undefined ? position.y : getRandomFloat(radius, canvasDimensions.height - radius);
         
-        super(x, y, canvasWidth, canvasHeight, radius, radius, color);
+        super(x, y, canvasDimensions, radius, radius, color);
     }
 }
 
@@ -246,7 +244,7 @@ export class Bullet extends Circle {
     scoreMultiplier: number;
     bounceCounter: number;
 
-    constructor(canvasWidth: number, canvasHeight: number, startPos: Vector, endPos: Vector, scoreMultiplier: number = 0, bounceCounter: number = 0) {
+    constructor(canvasDimensions: CanvasDimensions, startPos: Vector, endPos: Vector, scoreMultiplier: number = 0, bounceCounter: number = 0) {
         /*
         Calculate the velocity of the bullet based on where the turret is pointing
         
@@ -261,8 +259,7 @@ export class Bullet extends Circle {
         super(
             endPos.x,
             endPos.y,
-            canvasWidth,
-            canvasHeight,
+            canvasDimensions,
             5,
             5,
             new Color(244, 229, 65),
@@ -326,7 +323,7 @@ export class Bullet extends Circle {
                 );
                 let position: Vector = Vector.add(newPosition, other.pos);
                 let color: Color = getRandomColor();
-                return new TargetCircle(this.canvasWidth, this.canvasHeight, color, newRadius, position);
+                return new TargetCircle(this.canvasDimensions, color, newRadius, position);
             });
             gameEvents = gameEvents.concat(newCircles.map(circle => ({type: "ADD_CIRCLE", circle})));
         } else if (other instanceof TargetCircle) {
@@ -374,7 +371,7 @@ export class SplitterBullet extends Bullet {
                     other.radius * Math.sin(Math.PI * 2 * angle / 360),
                     other.radius * Math.cos(Math.PI * 2 * angle / 360)
                 );
-                return new Bullet(this.canvasWidth, this.canvasHeight, other.pos, Vector.add(newPosition, other.pos), this.scoreMultiplier);
+                return new Bullet(this.canvasDimensions, other.pos, Vector.add(newPosition, other.pos), this.scoreMultiplier);
             });
             gameEvents = gameEvents.concat(newBullets.map(bullet => ({type: "ADD_BULLET", circle: bullet})));
             return gameEvents;
